@@ -13,7 +13,7 @@ export const GAME_CONFIG = {
 
   player: {
     modelUrl: "./assets/models/Knight.glb",
-    scale: 0.92,
+    scale: 1.38,
     startPos: { x: 0, y: 0, z: 2.3 },
     moveSpeed: 4.4,          // 초당 이동 거리 (m/s)
     turnSpeed: 12.0,         // 회전 보간 속도
@@ -54,10 +54,10 @@ export const GAME_CONFIG = {
   },
 
   camera: {
-    fov: 50,
-    portraitOffset: { x: 0, y: 7.9, z: 8.6 },
-    landscapeOffset: { x: 0, y: 6.4, z: 7.0 },
-    lookAheadY: 1.05,
+    fov: 48,
+    portraitOffset: { x: 0.85, y: 8.8, z: 9.4 },
+    landscapeOffset: { x: 0.75, y: 7.4, z: 8.0 },
+    lookAheadY: 1.25,
     followLerp: 6.5,
   },
 
