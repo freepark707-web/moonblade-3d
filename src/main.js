@@ -95,18 +95,66 @@ async function boot() {
     60
   );
 
-  const getCamOffset = () =>
-    window.innerHeight >= window.innerWidth
-      ? GAME_CONFIG.camera.portraitOffset
-      : GAME_CONFIG.camera.landscapeOffset;
+  const getCamSpec = () => {
+    const c = GAME_CONFIG.camera;
+    const isPortrait = window.innerHeight >= window.innerWidth;
+    return {
+      height: isPortrait ? c.portraitHeight : c.landscapeHeight,
+      distance: isPortrait ? c.portraitDistance : c.landscapeDistance,
+      shoulderX: c.shoulderOffsetX || 0,
+      lookAtY: c.lookAtHeight,
+    };
+  };
 
-  const initOff = getCamOffset();
-  camera.position.set(
-    GAME_CONFIG.player.startPos.x + initOff.x,
-    initOff.y,
-    GAME_CONFIG.player.startPos.z + initOff.z
-  );
-  camera.lookAt(0, GAME_CONFIG.camera.lookAheadY, 0);
+  let orbitYaw = GAME_CONFIG.camera.initialYaw || 0;
+  let orbitPointerId = null;
+  let orbitLastX = 0;
+
+  // 캔버스 빈 영역 한손가락/마우스 드래그 → 카메라 좌우 회전(orbit)
+  // (조이스틱 #joy-zone, 공격 버튼 #btn-attack은 별도 레이어에서 이벤트를 소비하므로 안 겹침)
+  canvas.addEventListener("pointerdown", (e) => {
+    if (orbitPointerId !== null) return;
+    orbitPointerId = e.pointerId;
+    orbitLastX = e.clientX;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== orbitPointerId) return;
+    const dx = e.clientX - orbitLastX;
+    orbitLastX = e.clientX;
+    orbitYaw -= dx * (GAME_CONFIG.camera.orbitSpeed || 0.007);
+  });
+  const endOrbitDrag = (e) => {
+    if (e.pointerId !== orbitPointerId) return;
+    orbitPointerId = null;
+  };
+  canvas.addEventListener("pointerup", endOrbitDrag);
+  canvas.addEventListener("pointercancel", endOrbitDrag);
+
+  function computeCameraGoal(px, pz, outPos, outLook) {
+    const spec = getCamSpec();
+    const sinY = Math.sin(orbitYaw);
+    const cosY = Math.cos(orbitYaw);
+    // 카메라 기준 오른쪽 벡터 (cosY, -sinY)로 살짝 어깨너머 오프셋
+    let cx = px + sinY * spec.distance + cosY * spec.shoulderX;
+    let cz = pz + cosY * spec.distance - sinY * spec.shoulderX;
+
+    // 실내 벽체 뒤로 카메라가 뚫리지 않도록 부드럽게 클램프 (+Z 앞벽은 낮은 턱이라 여유 허용)
+    const pad = GAME_CONFIG.camera.wallPadding || 0.55;
+    const halfW = GAME_CONFIG.room.width * 0.5 - pad;
+    const halfD = GAME_CONFIG.room.depth * 0.5 - pad;
+    cx = THREE.MathUtils.clamp(cx, -halfW, halfW);
+    cz = THREE.MathUtils.clamp(cz, -halfD, halfD + 4.5);
+
+    outPos.set(cx, spec.height, cz);
+    outLook.set(px, spec.lookAtY, pz);
+  }
+
+  const initPos = new THREE.Vector3();
+  const initLook = new THREE.Vector3();
+  computeCameraGoal(GAME_CONFIG.player.startPos.x, GAME_CONFIG.player.startPos.z, initPos, initLook);
+  camera.position.copy(initPos);
+  camera.lookAt(initLook);
 
   // 1) 잿빛 성채 방 + 조명
   const room = buildAshCitadelRoom(scene);
@@ -172,6 +220,12 @@ async function boot() {
     player: player ? player.getState() : null,
     dummyHits: dummy.getHitCount(),
     fps: currentFps,
+    orbitYaw: Number(orbitYaw.toFixed(3)),
+    camPos: {
+      x: Number(camera.position.x.toFixed(2)),
+      y: Number(camera.position.y.toFixed(2)),
+      z: Number(camera.position.z.toFixed(2)),
+    },
   });
 
   function animate(now) {
@@ -201,19 +255,9 @@ async function boot() {
       atkCdFillEl.style.height = `${Math.round(ratio * 100)}%`;
     }
 
-    // 부드러운 3/4 팔로우 카메라
-    const off = getCamOffset();
-    camDesired.set(
-      player.position.x * 0.65 + off.x,
-      off.y,
-      player.position.z * 0.72 + off.z
-    );
+    // 부드러운 어깨너머 3인칭 + 좌우 오빗 팔로우 카메라
+    computeCameraGoal(player.position.x, player.position.z, camDesired, camTarget);
     camera.position.lerp(camDesired, Math.min(1, GAME_CONFIG.camera.followLerp * dt));
-    camTarget.set(
-      player.position.x * 0.55,
-      GAME_CONFIG.camera.lookAheadY,
-      player.position.z * 0.55 - 0.5
-    );
     camera.lookAt(camTarget);
 
     renderer.render(scene, camera);

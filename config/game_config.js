@@ -54,11 +54,18 @@ export const GAME_CONFIG = {
   },
 
   camera: {
-    fov: 48,
-    portraitOffset: { x: 0.85, y: 8.8, z: 9.4 },
-    landscapeOffset: { x: 0.75, y: 7.4, z: 8.0 },
-    lookAheadY: 1.25,
-    followLerp: 6.5,
+    fov: 50,
+    // 뒤에서 어깨너머 3인칭 시점 (낮은 높이 + 수평에 가까운 피치 + 살짝 뒤로 뺀 거리)
+    portraitHeight: 3.55,
+    portraitDistance: 8.6,
+    landscapeHeight: 3.1,
+    landscapeDistance: 7.4,
+    shoulderOffsetX: 0.95,
+    lookAtHeight: 1.75,      // 피치 기준 시선 높이 (카메라 높이와 가까울수록 수평 시점)
+    initialYaw: 0,           // 0 = 등 뒤(+Z), Math.PI = 정면(-Z)
+    orbitSpeed: 0.007,       // 드래그 좌우 회전 감도 (rad/px)
+    wallPadding: 0.55,       // 회전 시 벽 뒤로 뚫리지 않도록 실내 클램프 여백
+    followLerp: 7.5,
   },
 
   mood: {
