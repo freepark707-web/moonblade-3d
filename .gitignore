@@ -1,0 +1,5 @@
+_backups/
+knowledge/
+.env
+.env.*
+node_modules/

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>월광의 검객 3D MVP · 잿빛 성채</title>
+  <meta name="description" content="Three.js + 무료 CC0 에셋 기반 3D 액션 MVP — 잿빛 성채의 방에서 월광 검객 이동 및 검 공격" />
+  <meta name="theme-color" content="#0b0f18" />
+  <link rel="stylesheet" href="./styles.css?v=1.0.0" />
+  <!-- 무빌드 GitHub Pages 정적 배포용 Three.js ES Module importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage-root" class="stage-root">
+    <canvas id="game-canvas" aria-label="월광의 검객 3D 캔버스"></canvas>
+
+    <!-- 상단 미니 HUD -->
+    <header class="hud-top">
+      <div class="hud-title">
+        <span class="moon-dot" aria-hidden="true">🌙</span>
+        <div>
+          <h1>월광의 검객 <small>3D MVP</small></h1>
+          <p>잿빛 성채 · 수련의 방</p>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <span class="stat-pill">🎯 타격 <b id="hit-count">0</b></span>
+        <span id="fps-badge" class="stat-pill fps">-- FPS</span>
+      </div>
+    </header>
+
+    <!-- 타격 반응 짧은 토스트 -->
+    <div id="hit-banner" class="hit-banner hidden" aria-live="polite">⚔️ 월광 베기!</div>
+
+    <!-- 모델 로딩 안내 -->
+    <div id="loading-overlay" class="loading-overlay" role="status">
+      <div class="loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loading-text">월광 검객(CC0 3D) 불러오는 중...</p>
+      </div>
+    </div>
+
+    <!-- 모바일 터치 조이스틱 + 공격 버튼 1개 -->
+    <div class="controls-layer" aria-label="게임 조작">
+      <div class="joy-wrap">
+        <div id="joy-zone" class="joy-zone" role="application" aria-label="이동 조이스틱">
+          <div class="joy-ring" aria-hidden="true"></div>
+          <div id="joy-knob" class="joy-knob" aria-hidden="true"></div>
+        </div>
+        <span class="ctrl-caption">이동 · WASD</span>
+      </div>
+
+      <div class="atk-wrap">
+        <button id="btn-attack" type="button" class="atk-btn" aria-label="검 공격">
+          <span class="atk-ico" aria-hidden="true">⚔️</span>
+          <span class="atk-txt">베기</span>
+          <span id="atk-cd-fill" class="atk-cd-fill" aria-hidden="true"></span>
+        </button>
+        <span class="ctrl-caption">공격 · Space</span>
+      </div>
+    </div>
+
+    <footer class="bottom-hint">
+      <span>무료 CC0 3D (KayKit) · 60fps Delta-Time</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js?v=1.0.0"></script>
+</body>
+</html>
